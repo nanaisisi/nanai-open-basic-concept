@@ -39,3 +39,7 @@ Tier 1 は端末のリソース制約・バッテリー消費軽減・耐久温�
 - [エージェント間受け渡し規約（handoff）](docs/handoff-protocol.md) — ファイルベースの非同期連絡形式、`status` 遷移、運用ルール
 - [多層 LLM・ローカル推論運用戦略](docs/llm-and-runtime-strategy.md) — 3層ハイブリッド運用、ランタイムとモデルの分離、課金境界
 - [恒常性・自律プロセス統御ループ概念（loneboth）](docs/homeostasis-loop-concept.md) — 数値入力による恒常性評価、マルチバックエンド推論、P1〜P3 イベント処理
+
+## ライセンス
+
+`Apache-2.0 OR MIT OR CC-BY-4.0` の選択型マルチライセンス。詳細は [LICENSE](LICENSE) を参照。
