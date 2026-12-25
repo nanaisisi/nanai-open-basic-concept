@@ -6,8 +6,8 @@
 
 ## 1. 全体方針とプロファイル分離
 
-- **国内処理・無償枠の分離**: さくらの AI Engine の基盤モデル無償プラン（月 3,000 リクエスト・超過時 HTTP 429・自動課金なし）は、専用プロファイル（例: `sakura-free`）へ分離して運用する。
-- **課金境界の維持**: `sakura-free` の `fallback_providers` には有料 API を混ぜず、無償枠内の別モデルのみ（またはローカル LLM）へ退避させる。
+- **国内処理・無償枠の分離**: さくらの AI Engine の基盤モデル無償プラン（月 3,000 リクエスト・超過時 HTTP 429・自動課金なし）は、専用の無償枠プロファイル（以下 `<profile-name>`）へ分離して運用する。
+- **課金境界の維持**: 専用プロファイルの `fallback_providers` には有料 API を混ぜず、無償枠内の別モデルのみ（またはローカル LLM）へ退避させる。
 - **API 課金枠とサブスク枠の混同防止**: 開発者向け API キー運用と消費者向けサブスク特典枠は別プロファイル・別手順で管理し、どのプロファイルでも認証トークンや `.env` の中身をプロンプトに渡さない。
 
 ## 2. カスタムプロバイダー運用で踏む罠
@@ -27,7 +27,7 @@ OpenAI 互換のカスタムプロバイダー定義（`config.yaml` の `provid
 - 構成ファイル: `plugin.yaml`（`kind: model-provider`）、`__init__.py`（`SakuraAIProfile` を `sakura` として登録）
 - 配置先（プロファイル単位で探索されるため、利用する各 `$HERMES_HOME` 配下に配置）:
   - メインプロファイル: `%LOCALAPPDATA%\hermes\plugins\model-providers\sakura\`
-  - 無償枠専用プロファイル: `%LOCALAPPDATA%\hermes\profiles\sakura-free\plugins\model-providers\sakura\`
+  - 無償枠専用プロファイル: `%LOCALAPPDATA%\hermes\profiles\<profile-name>\plugins\model-providers\sakura\`
 
 ### 3.1 実装した主なガード
 
@@ -61,7 +61,7 @@ OpenAI 互換のカスタムプロバイダー定義（`config.yaml` の `provid
 SAKURA_API_KEY=<さくらの AI Engine アカウントトークン>
 ```
 
-### 5.2 `config.yaml`（`sakura-free` 例）
+### 5.2 `config.yaml`（無償枠専用プロファイル例）
 
 旧カスタム定義 `providers.sakura` を削除したうえで、次のように設定する。
 
@@ -86,10 +86,10 @@ agent:
 
 ```powershell
 # 認識状態の確認（Provider: Sakura AI Engine が表示されること）
-& "$env:LOCALAPPDATA\hermes\bin\hermes.exe" -p sakura-free status
+& "$env:LOCALAPPDATA\hermes\bin\hermes.exe" -p <profile-name> status
 
 # 実 API 疎通確認（1 ターン単発）
-& "$env:LOCALAPPDATA\hermes\bin\hermes.exe" -p sakura-free chat -q "Reply with exactly: SAKURA_OK" --max-turns 2 -Q
+& "$env:LOCALAPPDATA\hermes\bin\hermes.exe" -p <profile-name> chat -q "Reply with exactly: SAKURA_OK" --max-turns 2 -Q
 ```
 
 ### 5.4 別プロファイルへの展開
@@ -108,7 +108,7 @@ Model Provider Plugin はプロファイル（`$HERMES_HOME`）単位で探索�
 
 ## 7. `[REDACTED]`（非公開枠）
 
-固有プロファイル名（無償枠以外の個人運用分）、契約・利用枠の詳細、ローカル環境固有の識別子・絶対パス、および個人利用に紐づく外部連携プラグイン一覧は `open` 側には記載しない。
+固有プロファイル名、契約・利用枠の詳細、ローカル環境固有の識別子・絶対パス、および個人利用に紐づく外部連携プラグイン一覧は `open` 側には記載しない。
 
 ## 関連ドキュメント
 
